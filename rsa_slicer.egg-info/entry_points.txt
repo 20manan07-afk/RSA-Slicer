@@ -1,0 +1,2 @@
+[console_scripts]
+rsa-slicer = rsa_slicer.main:main

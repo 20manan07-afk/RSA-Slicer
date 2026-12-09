@@ -1,0 +1,1 @@
+"""Shared helpers: timing utilities and small general-purpose functions."""

@@ -1,0 +1,12 @@
+Metadata-Version: 2.4
+Name: rsa-slicer
+Version: 0.1.0
+Summary: Automated RSA cryptanalysis toolkit for educational use on authorised challenge files
+Author: Manan Jain
+License: MIT
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Provides-Extra: dev
+Requires-Dist: pytest>=7.0; extra == "dev"
+Provides-Extra: fast
+Requires-Dist: gmpy2>=2.1; extra == "fast"

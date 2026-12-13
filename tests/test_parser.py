@@ -48,9 +48,32 @@ def test_parse_rejects_negative_modulus():
         parse_challenge("n = -3233\ne = 17\nc = 2790\n")
 
 
-def test_parse_rejects_non_positive_exponent():
-    with pytest.raises(ValueError, match="e must be positive"):
+def test_parse_rejects_exponent_zero():
+    with pytest.raises(ValueError, match="odd integer"):
         parse_challenge("n = 3233\ne = 0\nc = 2790\n")
+
+
+def test_parse_rejects_exponent_one():
+    with pytest.raises(ValueError, match="odd integer"):
+        parse_challenge("n = 3233\ne = 1\nc = 2790\n")
+
+
+def test_parse_rejects_even_exponent():
+    with pytest.raises(ValueError, match="odd integer"):
+        parse_challenge("n = 3233\ne = 4\nc = 2790\n")
+
+
+def test_parse_rejects_negative_exponent():
+    with pytest.raises(ValueError, match="odd integer"):
+        parse_challenge("n = 3233\ne = -3\nc = 2790\n")
+
+
+def test_parse_accepts_smallest_valid_exponent():
+    assert parse_challenge("n = 3233\ne = 3\nc = 2790\n")["e"] == 3
+
+
+def test_parse_accepts_standard_exponent():
+    assert parse_challenge("n = 3233\ne = 65537\nc = 2790\n")["e"] == 65537
 
 
 def test_parse_rejects_zero_ciphertext():

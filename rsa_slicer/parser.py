@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from rsa_slicer.rsa_core import validate_public_exponent
+
 REQUIRED_FIELDS = ("n", "e", "c")
 
 
@@ -32,8 +34,7 @@ def validate_values(values: dict[str, int]) -> None:
     n, e, c = values["n"], values["e"], values["c"]
     if n < 3:
         raise ValueError("n must be at least 3")
-    if e < 1:
-        raise ValueError("e must be positive")
+    validate_public_exponent(e)
     if not 1 <= c < n:
         raise ValueError("ciphertext c must be between 1 and n - 1")
 

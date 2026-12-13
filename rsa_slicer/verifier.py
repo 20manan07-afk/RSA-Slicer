@@ -11,6 +11,10 @@ def verify_factors(n: int, p: int, q: int) -> bool:
 
 
 def verify_decryption(c: int, d: int, n: int, expected: int) -> bool:
-    if n < 2 or d < 1:
+    if n < 2:
+        return False
+    if not (0 <= c < n and 0 <= expected < n):
+        return False
+    if d < 1:
         return False
     return mod_pow(c, d, n) == expected

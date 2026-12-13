@@ -1,8 +1,4 @@
-"""Basic number theory helpers used by the RSA attacks."""
-
-
 def gcd(a: int, b: int) -> int:
-    """Return the greatest common divisor of a and b."""
     a, b = abs(a), abs(b)
     while b:
         a, b = b, a % b
@@ -10,20 +6,22 @@ def gcd(a: int, b: int) -> int:
 
 
 def extended_gcd(a: int, b: int) -> tuple[int, int, int]:
-    """Return (g, x, y) such that a*x + b*y == g == gcd(a, b)."""
-    old_r, r = a, b
+    x_sign = -1 if a < 0 else 1
+    y_sign = -1 if b < 0 else 1
+    old_r, r = abs(a), abs(b)
     old_s, s = 1, 0
     old_t, t = 0, 1
     while r:
-        q = old_r // r
-        old_r, r = r, old_r - q * r
-        old_s, s = s, old_s - q * s
-        old_t, t = t, old_t - q * t
-    return old_r, old_s, old_t
+        quotient = old_r // r
+        old_r, r = r, old_r - quotient * r
+        old_s, s = s, old_s - quotient * s
+        old_t, t = t, old_t - quotient * t
+    return old_r, x_sign * old_s, y_sign * old_t
 
 
 def mod_inverse(a: int, m: int) -> int:
-    """Return x such that (a * x) % m == 1. Raises ValueError if none exists."""
+    if m <= 1:
+        raise ValueError("modulus must be greater than 1")
     g, x, _ = extended_gcd(a % m, m)
     if g != 1:
         raise ValueError(f"{a} has no inverse modulo {m}")
@@ -31,7 +29,11 @@ def mod_inverse(a: int, m: int) -> int:
 
 
 def mod_pow(base: int, exp: int, mod: int) -> int:
-    """Return base**exp % mod using fast square-and-multiply."""
+    if mod <= 0:
+        raise ValueError("modulus must be positive")
+    if exp < 0:
+        base = mod_inverse(base, mod)
+        exp = -exp
     if mod == 1:
         return 0
     result = 1
@@ -45,7 +47,6 @@ def mod_pow(base: int, exp: int, mod: int) -> int:
 
 
 def isqrt(n: int) -> int:
-    """Return the floor of the square root of n, for large integers."""
     if n < 0:
         raise ValueError("square root of negative number")
     if n == 0:
@@ -59,8 +60,22 @@ def isqrt(n: int) -> int:
 
 
 def is_perfect_square(n: int) -> bool:
-    """Return True if n is a perfect square."""
     if n < 0:
         return False
     r = isqrt(n)
     return r * r == n
+
+
+def iroot(n: int, k: int) -> int:
+    if n < 0:
+        raise ValueError("root of a negative number")
+    if k < 1:
+        raise ValueError("root degree must be at least 1")
+    low, high = 0, 1 << (n.bit_length() // k + 1)
+    while low < high:
+        mid = (low + high + 1) // 2
+        if mid ** k <= n:
+            low = mid
+        else:
+            high = mid - 1
+    return low

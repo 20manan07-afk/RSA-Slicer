@@ -1,12 +1,9 @@
-"""Read RSA challenge files written as 'name = value' lines."""
-
 from pathlib import Path
 
 REQUIRED_FIELDS = ("n", "e", "c")
 
 
 def parse_challenge(text: str) -> dict[str, int]:
-    """Parse challenge text into a dict of whole numbers, e.g. {'n': 3233, 'e': 17, 'c': 2790}."""
     values = {}
     for line_number, raw in enumerate(text.splitlines(), start=1):
         line = raw.split("#", 1)[0].strip()
@@ -17,16 +14,29 @@ def parse_challenge(text: str) -> dict[str, int]:
         name, value = (part.strip() for part in line.split("=", 1))
         if not name:
             raise ValueError(f"line {line_number}: missing name before '='")
+        if name in values:
+            raise ValueError(f"line {line_number}: duplicate field '{name}'")
         try:
             values[name] = int(value)
         except ValueError:
             raise ValueError(f"line {line_number}: '{value}' is not a whole number") from None
+
     missing = [field for field in REQUIRED_FIELDS if field not in values]
     if missing:
         raise ValueError("missing fields: " + ", ".join(missing))
+    validate_values(values)
     return values
 
 
+def validate_values(values: dict[str, int]) -> None:
+    n, e, c = values["n"], values["e"], values["c"]
+    if n < 3:
+        raise ValueError("n must be at least 3")
+    if e < 1:
+        raise ValueError("e must be positive")
+    if not 1 <= c < n:
+        raise ValueError("ciphertext c must be between 1 and n - 1")
+
+
 def load_challenge(path) -> dict[str, int]:
-    """Read a challenge file from disk and parse it."""
     return parse_challenge(Path(path).read_text(encoding="utf-8"))

@@ -1,11 +1,16 @@
-"""Check that a recovered key or factor really solves the challenge."""
+from rsa_slicer.number_theory import mod_pow
+from rsa_slicer.prime_generator import is_prime
 
 
 def verify_factors(n: int, p: int, q: int) -> bool:
-    """Return True if p and q are both greater than 1 and multiply to n."""
-    return p > 1 and q > 1 and p * q == n
+    if p <= 1 or q <= 1 or p == q:
+        return False
+    if not (is_prime(p) and is_prime(q)):
+        return False
+    return p * q == n
 
 
 def verify_decryption(c: int, d: int, n: int, expected: int) -> bool:
-    """Return True if decrypting c with d modulo n gives the expected message."""
-    return pow(c, d, n) == expected
+    if n < 2 or d < 1:
+        return False
+    return mod_pow(c, d, n) == expected

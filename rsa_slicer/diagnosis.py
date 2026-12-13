@@ -1,15 +1,31 @@
-"""Suggest which attacks to try first, based on the public values of a challenge."""
+from rsa_slicer.attacks.fermat import search_factors
+from rsa_slicer.number_theory import iroot
+from rsa_slicer.rsa_core import validate_public_exponent
 
 SMALL_E_LIMIT = 17
+FERMAT_PROBE_STEPS = 1000
 
 
-def suggest_attacks(n: int, e: int) -> list[str]:
-    """Return attack names to try, most likely first."""
+def has_exact_root(c: int, e: int) -> bool:
+    return iroot(c, e) ** e == c
+
+
+def factors_are_close(n: int) -> bool:
+    try:
+        p, q, _ = search_factors(n, max_steps=FERMAT_PROBE_STEPS)
+    except ValueError:
+        return False
+    return p != q and p > 1
+
+
+def suggest_attacks(n: int, e: int, c: int | None = None) -> list[str]:
+    validate_public_exponent(e)
+    if n < 3 or n % 2 == 0:
+        raise ValueError("n must be an odd integer of at least 3")
+
     suggestions = []
-    if e <= SMALL_E_LIMIT:
+    if c is not None and e <= SMALL_E_LIMIT and has_exact_root(c, e):
         suggestions.append("small_exponent")
-    if e * e > n:
-        suggestions.append("wiener")
-    if not suggestions:
+    if factors_are_close(n):
         suggestions.append("fermat")
     return suggestions

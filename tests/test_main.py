@@ -1,3 +1,5 @@
+import pytest
+
 from rsa_slicer import main as main_module
 from rsa_slicer.key_generator import (
     generate_challenge,
@@ -174,3 +176,30 @@ def test_plan_attacks_orders_by_priority_and_flags_unavailable():
 
 def test_plan_attacks_empty_when_nothing_recommended():
     assert plan_attacks([]) == ([], [])
+
+    
+
+def test_direct_form_runs_automatic_mode(tmp_path, capsys):
+    path = save_challenge(generate_close_primes_challenge(bits=64, message=42), tmp_path)
+    exit_code = main([path])
+    assert exit_code == 0
+    assert "Recovered message: 42" in capsys.readouterr().out
+
+
+def test_direct_form_accepts_attack_option(tmp_path, capsys):
+    path = write_text(tmp_path, "n = 3233\ne = 17\nc = 2790\n")
+    exit_code = main([path, "--attack", "fermat"])
+    assert exit_code == 0
+    assert "Recovered message: 65" in capsys.readouterr().out
+
+
+def test_no_arguments_is_a_usage_error(capsys):
+    with pytest.raises(SystemExit) as info:
+        main([])
+    assert info.value.code == 2
+
+
+def test_help_exits_cleanly(capsys):
+    with pytest.raises(SystemExit) as info:
+        main(["--help"])
+    assert info.value.code == 0

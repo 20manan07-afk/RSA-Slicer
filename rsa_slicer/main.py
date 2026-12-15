@@ -199,8 +199,20 @@ def run_analyze(path: str, attack_name: str | None = None) -> int:
     return run_automatic(challenge, report)
 
 
+COMMANDS = {"analyze"}
+
+
+def normalise_argv(argv: list[str]) -> list[str]:
+    # Allow `rsa-slicer FILE` as a shorthand for `rsa-slicer analyze FILE`.
+    if argv and argv[0] not in COMMANDS and not argv[0].startswith("-"):
+        return ["analyze"] + argv
+    return argv
+
+
 def main(argv=None) -> int:
-    args = build_parser().parse_args(argv)
+    if argv is None:
+        argv = sys.argv[1:]
+    args = build_parser().parse_args(normalise_argv(list(argv)))
     if args.command == "analyze":
         return run_analyze(args.file, args.attack)
     return EXIT_INPUT_ERROR

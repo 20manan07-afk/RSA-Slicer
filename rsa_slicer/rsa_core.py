@@ -54,3 +54,28 @@ def decrypt(ciphertext: int, d: int, n: int) -> int:
     if not 0 <= ciphertext < n:
         raise ValueError("ciphertext must be between 0 and n - 1")
     return mod_pow(ciphertext, d, n)
+
+
+
+SIGNATURE_WARNING = (
+    "Textbook RSA signatures are for education only. They sign the raw number "
+    "without hashing or padding, so they are not secure in practice. "
+    "Real systems use RSA-PSS."
+)
+
+
+def sign(message: int, d: int, n: int) -> int:
+    validate_modulus(n)
+    if d < 1:
+        raise ValueError("private exponent must be positive")
+    if not 0 <= message < n:
+        raise ValueError("message must be between 0 and n - 1")
+    return mod_pow(message, d, n)
+
+
+def verify_signature(message: int, signature: int, e: int, n: int) -> bool:
+    validate_modulus(n)
+    validate_public_exponent(e)
+    if not (0 <= message < n and 0 <= signature < n):
+        return False
+    return mod_pow(signature, e, n) == message

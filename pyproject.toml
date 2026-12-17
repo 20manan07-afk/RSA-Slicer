@@ -14,7 +14,6 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
-fast = ["gmpy2>=2.1"]
 
 [project.scripts]
 rsa-slicer = "rsa_slicer.main:main"

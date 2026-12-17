@@ -1,7 +1,7 @@
 """Preliminary diagnosis: find evidence of weaknesses and suggest implemented attacks.
 
 Nothing here solves a challenge. Each check only looks for evidence that a weakness
-may be present, and the report records that evidence.
+may be present, and the report records that evidence and a status for each check.
 """
 
 from dataclasses import asdict, dataclass
@@ -21,6 +21,14 @@ DISCLAIMER = (
 )
 SMALL_EXPONENT_WEAKNESS = "ciphertext is an exact small-exponent power"
 FERMAT_WEAKNESS = "prime factors are close together"
+
+# Status values, from strongest to weakest evidence.
+CONFIRMED = "confirmed vulnerability"
+POTENTIAL = "potential vulnerability"
+NO_WEAKNESS = "no known weakness detected"
+INCONCLUSIVE = "attack unsuccessful or inconclusive"
+
+STATUS_ORDER = (CONFIRMED, POTENTIAL, INCONCLUSIVE, NO_WEAKNESS)
 
 
 @dataclass(frozen=True)
@@ -42,7 +50,14 @@ DEFAULT_CONFIG = DiagnosisConfig()
 
 @dataclass(frozen=True)
 class Check:
-    """The result of one preliminary check, with the evidence behind it."""
+    """The result of one preliminary check, with the evidence behind it.
+
+    status is one of the four categories above:
+    - CONFIRMED: the weakness's mathematical condition is proven by the numbers.
+    - POTENTIAL: the numbers suggest a weakness, but a missing value prevents proof.
+    - INCONCLUSIVE: an attack was run and its result could not be trusted.
+    - NO_WEAKNESS: the check's condition is not met.
+    """
 
     weakness: str
     detected: bool
@@ -50,6 +65,7 @@ class Check:
     recommended_attack: str | None
     reason: str
     stage: str = PRELIMINARY_STAGE
+    status: str = NO_WEAKNESS
 
 
 @dataclass(frozen=True)
@@ -74,8 +90,19 @@ class DiagnosisReport:
                 attacks.append(check.recommended_attack)
         return attacks
 
+    @property
+    def overall_status(self) -> str:
+        """The strongest status found by any check."""
+        statuses = {check.status for check in self.checks}
+        for status in STATUS_ORDER:
+            if status in statuses:
+                return status
+        return NO_WEAKNESS
+
     def to_dict(self) -> dict:
-        return asdict(self)
+        data = asdict(self)
+        data["overall_status"] = self.overall_status
+        return data
 
 
 def validate_inputs(n: int, e: int, c: int | None) -> None:
@@ -105,6 +132,7 @@ def check_small_exponent(e: int, c: int | None, config: DiagnosisConfig) -> Chec
             evidence="no ciphertext was supplied, so the exact root test was not run",
             recommended_attack=None,
             reason="the small exponent attack needs the ciphertext c",
+            status=POTENTIAL if e <= config.small_e_limit else NO_WEAKNESS,
         )
     if e > config.small_e_limit:
         return Check(
@@ -113,6 +141,7 @@ def check_small_exponent(e: int, c: int | None, config: DiagnosisConfig) -> Chec
             evidence=f"e = {e} is above the small-e limit of {config.small_e_limit}",
             recommended_attack=None,
             reason="a large e is not checked for this weakness",
+            status=NO_WEAKNESS,
         )
     if has_exact_root(c, e):
         return Check(
@@ -121,6 +150,7 @@ def check_small_exponent(e: int, c: int | None, config: DiagnosisConfig) -> Chec
             evidence=f"c is an exact {e}-th power of a whole number",
             recommended_attack="small_exponent",
             reason="if c = m^e with no reduction, m is the e-th root of c",
+            status=CONFIRMED,
         )
     return Check(
         weakness=SMALL_EXPONENT_WEAKNESS,
@@ -128,6 +158,7 @@ def check_small_exponent(e: int, c: int | None, config: DiagnosisConfig) -> Chec
         evidence=f"c is not an exact {e}-th power",
         recommended_attack=None,
         reason="a small e alone is not a weakness; c must also be an exact power",
+        status=NO_WEAKNESS,
     )
 
 
@@ -143,6 +174,7 @@ def check_fermat_factors(n: int, config: DiagnosisConfig) -> Check:
             evidence=f"no factor pair was found within {steps} probe steps",
             recommended_attack=None,
             reason="no evidence that the factors are close; this does not prove n is secure",
+            status=NO_WEAKNESS,
         )
     if not verify_factors(n, p, q):
         return Check(
@@ -152,6 +184,7 @@ def check_fermat_factors(n: int, config: DiagnosisConfig) -> Check:
             "whose product is n",
             recommended_attack=None,
             reason="an invalid factorisation is not evidence of close factors",
+            status=INCONCLUSIVE,
         )
     return Check(
         weakness=FERMAT_WEAKNESS,
@@ -160,6 +193,7 @@ def check_fermat_factors(n: int, config: DiagnosisConfig) -> Check:
         "distinct, and multiply to n",
         recommended_attack="fermat",
         reason="the factors are close together, so Fermat's method should recover them",
+        status=CONFIRMED,
     )
 
 

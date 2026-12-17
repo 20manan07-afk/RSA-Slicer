@@ -75,10 +75,8 @@ def test_parse_accepts_smallest_valid_exponent():
 def test_parse_accepts_standard_exponent():
     assert parse_challenge("n = 3233\ne = 65537\nc = 2790\n")["e"] == 65537
 
-
-def test_parse_rejects_zero_ciphertext():
-    with pytest.raises(ValueError, match="ciphertext"):
-        parse_challenge("n = 3233\ne = 17\nc = 0\n")
+def test_parse_accepts_zero_ciphertext():
+    assert parse_challenge("n = 3233\ne = 17\nc = 0\n")["c"] == 0
 
 
 def test_parse_rejects_negative_ciphertext():

@@ -107,7 +107,6 @@ def selection_reason(report, attack_name: str) -> str:
             return check.reason
     return "recommended by diagnosis"
 
-
 def print_diagnosis(report) -> None:
     print("RSA parameters analysed:")
     print(f"  n = {report.n}")
@@ -116,10 +115,10 @@ def print_diagnosis(report) -> None:
 
     print("Checks performed:")
     for number, check in enumerate(report.checks, start=1):
-        state = "DETECTED" if check.detected else "not detected"
-        print(f"  {number}. {check.weakness} [{check.stage}]: {state}")
+        print(f"  {number}. {check.weakness} [{check.stage}]: {check.status}")
         print(f"     Evidence: {check.evidence}")
 
+    print(f"Overall status: {report.overall_status}")
     detected = report.detected_weaknesses
     print("Detected weaknesses: " + ("; ".join(detected) if detected else "none"))
 
@@ -212,10 +211,16 @@ def normalise_argv(argv: list[str]) -> list[str]:
 def main(argv=None) -> int:
     if argv is None:
         argv = sys.argv[1:]
-    args = build_parser().parse_args(normalise_argv(list(argv)))
-    if args.command == "analyze":
-        return run_analyze(args.file, args.attack)
-    return EXIT_INPUT_ERROR
+    try:
+        args = build_parser().parse_args(normalise_argv(list(argv)))
+        if args.command == "analyze":
+            return run_analyze(args.file, args.attack)
+        return EXIT_INPUT_ERROR
+    except SystemExit:
+        raise
+    except Exception as error:
+        print(f"Error: unexpected problem: {error}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
 
 
 if __name__ == "__main__":

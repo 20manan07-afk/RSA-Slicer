@@ -35,9 +35,8 @@ def validate_values(values: dict[str, int]) -> None:
     if n < 3:
         raise ValueError("n must be at least 3")
     validate_public_exponent(e)
-    if not 1 <= c < n:
-        raise ValueError("ciphertext c must be between 1 and n - 1")
-
+    if not 0 <= c < n:
+        raise ValueError("ciphertext c must satisfy 0 <= c < n")
 
 def load_challenge(path) -> dict[str, int]:
     return parse_challenge(Path(path).read_text(encoding="utf-8"))

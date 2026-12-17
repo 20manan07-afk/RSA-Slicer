@@ -1,49 +1,150 @@
-# RSA Slicer
 
-A command-line tool that breaks weak RSA keys. Given the public values of a challenge (`n`, `e`, `c`), it recovers the secret message.
+# RSA-Slicer: Automated RSA Cryptanalysis Toolkit
 
-## Status
+An educational command-line toolkit that analyses RSA public keys and ciphertexts to identify known weaknesses and attempt supported cryptanalytic attacks.
 
-Work in progress.
+## Current Implementation Status
 
-- **Done:** RSA math and key generation, prime testing, challenge parser, the Fermat factorization attack, verifier, reporter, and the `analyze` command. All 39 tests pass.
-- **Planned:** small exponent, Wiener, common modulus, and broadcast attacks. Connecting attack suggestions (`diagnosis.py`) to the command.
+### RSA Core
+- GCD calculation
+- Extended Euclidean Algorithm
+- Modular inverse
+- Modular exponentiation
+- Prime generation and primality testing
+- RSA key generation
+- RSA encryption and decryption
+- RSA digital signatures and verification
 
-## Quick start
+### Implemented Cryptanalytic Attacks
+- Fermat Factorization Attack
+- Small Exponent Attack
 
-Run these from the project folder:
+### Automated Diagnosis
+- Checks for small-exponent vulnerabilities.
+- Checks whether RSA prime factors are close.
+- Provides evidence for detected weaknesses.
+- Recommends applicable implemented attacks.
+- Supports automatic and manual attack selection.
 
+### Verification
+- Recovered factors are verified.
+- Recovered plaintext is verified through encryption.
+- Invalid challenge inputs are handled.
+
+## Installation
+
+Clone or download the repository.
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
 ```
-pip install -e .
-python -m pytest
-python -m rsa_slicer.key_generator
+
+Windows:
+
+```powershell
+.venv\Scripts\activate
+```
+
+Install the project:
+
+```bash
+pip install -e ".[dev]"
+```
+
+## Usage
+
+Display available commands:
+
+```bash
+rsa-slicer --help
+```
+
+Display analysis options:
+
+```bash
+rsa-slicer analyze --help
+```
+
+Automatically analyse a challenge:
+
+```bash
 rsa-slicer analyze challenges/fermat.txt
 ```
 
-- `pip install -e .` installs the `rsa-slicer` command.
-- `python -m pytest` runs the tests.
-- `python -m rsa_slicer.key_generator` creates a new weak challenge in `challenges/fermat.txt`.
-- `rsa-slicer analyze challenges/fermat.txt` solves it and prints the recovered message.
+Manually select Fermat:
 
-## How it works
+```bash
+rsa-slicer analyze --attack fermat challenges/fermat.txt
+```
 
-1. A challenge file holds only `n`, `e`, and `c`.
-2. The Fermat attack works when the two secret primes are close together. It searches for `a` with `a² − n` a perfect square, which gives `p = a − b` and `q = a + b`.
-3. From `p` and `q` it computes the private key `d`, then decrypts `c` to get the message.
+Manually select Small Exponent:
 
-## Project layout
+```bash
+rsa-slicer analyze --attack small_exponent challenges/small_exponent.txt
+```
 
-- `rsa_slicer/`: the tool itself
-  - `number_theory.py`, `prime_generator.py`, `rsa_core.py`: the math and RSA operations
-  - `key_generator.py`: builds challenges
-  - `parser.py`: reads challenge files
-  - `attacks/`: attack modules (Fermat so far)
-  - `verifier.py`, `diagnosis.py`, `reporter.py`, `main.py`: checking, suggestions, output, and the command
-- `tests/`: automated checks for the code
-- `challenges/`: puzzle files
-- `docs/`: notes on the math and attacks (in progress)
+## Challenge File Format
+
+A challenge file contains the public RSA parameters:
+
+```text
+n = 3233
+e = 17
+c = 2790
+```
+
+Where:
+- n = RSA modulus
+- e = Public exponent
+- c = Ciphertext
+
+## Project Structure
+
+```text
+RSA-SLICER/
+│
+├── rsa_slicer/
+│   ├── attacks/
+│   │   ├── fermat.py
+│   │   ├── small_exponent.py
+│   │   ├── wiener.py
+│   │   ├── common_modulus.py
+│   │   └── broadcast.py
+│   │
+│   ├── number_theory.py
+│   ├── prime_generator.py
+│   ├── rsa_core.py
+│   ├── key_generator.py
+│   ├── parser.py
+│   ├── diagnosis.py
+│   ├── verifier.py
+│   ├── reporter.py
+│   └── main.py
+│
+├── challenges/
+├── tests/
+├── docs/
+├── pyproject.toml
+└── README.md
+```
+
+## Running Tests
+
+Run the complete automated test suite:
+
+```bash
+python -m pytest -v
+```
 
 ## Limitations
 
-- Key sizes are small (64 bits by default) so the demo runs instantly. Real RSA uses 2048 bits or more, where these attacks don't work.
-- Only the Fermat attack is implemented. The command always uses it.
+- Currently implemented attacks are Fermat Factorization and Small Exponent.
+- Wiener, Common Modulus and Broadcast attacks are not yet implemented.
+- Textbook RSA signatures are educational demonstrations and are not secure for production use.
+- A preliminary diagnosis that detects no weakness does not prove that an RSA key is secure.
+
+## Disclaimer
+
+RSA-Slicer is an educational cryptanalysis project intended for authorised testing and learning. It is not a production cryptographic security tool.

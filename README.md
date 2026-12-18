@@ -1,3 +1,11 @@
+
+**Copyright (c) 2026 Manan Jain. All rights reserved.**
+
+Unauthorized copying, redistribution, or modification of this project's source code is not permitted without prior written permission.
+
+---
+
+
 # RSA-Slicer: Automated RSA Cryptanalysis Toolkit
 
 An educational command-line toolkit that analyses RSA public keys and ciphertexts to identify known weaknesses and attempt supported cryptanalytic attacks.

@@ -204,14 +204,3 @@ python -m pytest -v
 
 The suite currently contains 200 tests.
 
-## Limitations
-
-- Only two attacks are implemented: Fermat Factorization and Small Public Exponent.
-- Wiener, Common Modulus and Broadcast attacks are planned but not yet implemented, so diagnosis never recommends them.
-- The Fermat probe stops after 1000 steps. Failing to find close factors within that limit does not prove the modulus is secure.
-- The demonstration keys are small (64 bits by default) so that they run instantly. Real RSA uses 2048 bits or more, where these attacks do not work.
-- Textbook RSA signatures are for education only and are not secure for production use.
-
-## Disclaimer
-
-RSA-Slicer is an educational cryptanalysis project intended for authorised testing and learning. It is not a production cryptographic security tool.
